@@ -65,6 +65,17 @@ export class CoursePreviewRepository {
     return row ?? { lessonCount: 0, durationMin: 0 };
   }
 
+  findLessons(courseId: string): Promise<LessonEntity[]> {
+    return this.dataSource
+      .getRepository(LessonEntity)
+      .createQueryBuilder('lesson')
+      .innerJoin('lesson.module', 'module')
+      .where('module.courseId = :courseId', { courseId })
+      .orderBy('module.position', 'ASC')
+      .addOrderBy('lesson.position', 'ASC')
+      .getMany();
+  }
+
   /** A lesson of the course and the id of the lesson after it in course order. */
   async findLesson(courseId: string, lessonId: string): Promise<LessonWithNext | null> {
     const [order] = (await this.dataSource.query(

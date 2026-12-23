@@ -37,6 +37,15 @@ export class CoursePreviewController {
   }
 
   @Roles(ACCESS.coursePreview.view)
+  @Get(routes.previewLessons)
+  lessons(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) courseId: string,
+  ): Promise<PreviewLessonDto[]> {
+    return this.preview.listLessons(user, courseId);
+  }
+
+  @Roles(ACCESS.coursePreview.view)
   @Get(routes.previewLesson)
   lesson(
     @CurrentUser() user: AuthUser,

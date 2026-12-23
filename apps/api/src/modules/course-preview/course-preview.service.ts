@@ -36,6 +36,14 @@ export class CoursePreviewService {
     );
   }
 
+  async listLessons(user: AuthUser, courseId: string): Promise<PreviewLessonDto[]> {
+    const course = await this.visibleCourse(user, courseId);
+    const lessons = await this.repository.findLessons(course.id);
+    return lessons.map((lesson, index) =>
+      toPreviewLessonDto({ lesson, nextLessonId: lessons[index + 1]?.id ?? null }),
+    );
+  }
+
   async getLesson(user: AuthUser, courseId: string, lessonId: string): Promise<PreviewLessonDto> {
     const course = await this.visibleCourse(user, courseId);
     const found = await this.repository.findLesson(course.id, lessonId);

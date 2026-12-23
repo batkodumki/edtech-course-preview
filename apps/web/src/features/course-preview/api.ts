@@ -4,8 +4,7 @@ import {
   type PreviewLessonDto,
   type PreviewModuleDto,
 } from '@edtech/shared';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
 
@@ -35,24 +34,11 @@ export function usePreviewModules(courseId: string | undefined) {
   });
 }
 
-/** All lessons of the course in course order, following `nextLessonId` from the first one. */
-export function usePreviewLessons(courseId: string, firstLessonId: string | null | undefined) {
-  const query = useInfiniteQuery({
+/** All lessons of the course in course order. */
+export function usePreviewLessons(courseId: string) {
+  return useQuery({
     queryKey: coursePreviewKeys.lessons(courseId),
-    queryFn: ({ pageParam, signal }) =>
-      apiClient.get<PreviewLessonDto>(API_ROUTES.courses.previewLesson(courseId, pageParam), {
-        signal,
-      }),
-    initialPageParam: firstLessonId ?? '',
-    getNextPageParam: (lesson) => lesson.nextLessonId ?? undefined,
-    enabled: Boolean(firstLessonId),
+    queryFn: ({ signal }) =>
+      apiClient.get<PreviewLessonDto[]>(API_ROUTES.courses.previewLessons(courseId), { signal }),
   });
-
-  const { hasNextPage, isFetchingNextPage, isError, fetchNextPage } = query;
-  const loadedPages = query.data?.pages.length ?? 0;
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, isError, fetchNextPage, loadedPages]);
-
-  return query;
 }

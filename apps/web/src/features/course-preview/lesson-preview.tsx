@@ -1,6 +1,6 @@
 import { LessonType, type PreviewLessonDto } from '@edtech/shared';
 import { ChevronDown, FileText, HelpCircle, PlayCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,7 @@ const LESSON_ICON = {
 
 export function LessonPreview({ lesson }: { lesson: PreviewLessonDto }) {
   const [expanded, setExpanded] = useState(false);
-  const { excerpt, body } = renderLesson(lesson.content);
+  const html = useMemo(() => renderLesson(lesson.content, expanded), [lesson.content, expanded]);
   const Icon = LESSON_ICON[lesson.type];
   const contentId = `lesson-${lesson.id}`;
 
@@ -31,7 +31,7 @@ export function LessonPreview({ lesson }: { lesson: PreviewLessonDto }) {
       <div
         id={contentId}
         className="lesson-markdown mt-3 pl-11 text-sm"
-        dangerouslySetInnerHTML={{ __html: expanded ? body : excerpt }}
+        dangerouslySetInnerHTML={{ __html: html }}
       />
       <div className="pl-11">
         <Button

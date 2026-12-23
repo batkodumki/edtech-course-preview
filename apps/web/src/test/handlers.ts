@@ -530,6 +530,26 @@ export const handlers = [
     );
   }),
 
+  http.get(url(R.courses.previewLessons), ({ request, params }) => {
+    const auth = authenticate(request, ACCESS.coursePreview.view);
+    if ('response' in auth) return auth.response;
+    const course = db.courses.find((c) => c.id === params.id);
+    if (!course || !isVisible(auth.user, course)) return notFound('Course');
+    const lessons = db.lessons.filter((l) => l.courseId === course.id);
+    return HttpResponse.json<PreviewLessonDto[]>(
+      lessons.map((lesson, index) => ({
+        id: lesson.id,
+        moduleId: lesson.moduleId,
+        title: lesson.title,
+        type: lesson.type,
+        position: lesson.position,
+        durationMin: lesson.durationMin,
+        content: lesson.content,
+        nextLessonId: lessons[index + 1]?.id ?? null,
+      })),
+    );
+  }),
+
   http.get(url(R.courses.previewLesson), ({ request, params }) => {
     const auth = authenticate(request, ACCESS.coursePreview.view);
     if ('response' in auth) return auth.response;

@@ -21,6 +21,7 @@ export const API_ROUTE_PATTERNS = {
     announcements: '/courses/:id/announcements',
     preview: '/courses/:id/preview',
     previewModules: '/courses/:id/preview/modules',
+    previewLessons: '/courses/:id/preview/lessons',
     previewLesson: '/courses/:id/preview/lessons/:lessonId',
   },
   me: {
@@ -61,6 +62,7 @@ export const API_ROUTES = {
     announcements: (id: string) => `/courses/${enc(id)}/announcements`,
     preview: (id: string) => `/courses/${enc(id)}/preview`,
     previewModules: (id: string) => `/courses/${enc(id)}/preview/modules`,
+    previewLessons: (id: string) => `/courses/${enc(id)}/preview/lessons`,
     previewLesson: (id: string, lessonId: string) =>
       `/courses/${enc(id)}/preview/lessons/${enc(lessonId)}`,
   },

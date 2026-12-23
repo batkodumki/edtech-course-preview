@@ -82,7 +82,7 @@ export default function CoursePreviewPage() {
   const { id = '' } = useParams();
   const course = useCoursePreview(id);
   const modules = usePreviewModules(course.data?.id);
-  const lessons = usePreviewLessons(id, course.data?.firstLessonId);
+  const lessons = usePreviewLessons(id);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
 
   if (course.isPending) return <LoadingState label="Loading course preview…" />;
@@ -90,7 +90,7 @@ export default function CoursePreviewPage() {
     return <ErrorState error={course.error} onRetry={() => void course.refetch()} />;
   }
 
-  const loaded = lessons.data?.pages ?? [];
+  const loaded = lessons.data ?? [];
   const lessonsByModule = new Map<string, PreviewLessonDto[]>();
   for (const lesson of loaded) {
     lessonsByModule.set(lesson.moduleId, [...(lessonsByModule.get(lesson.moduleId) ?? []), lesson]);
@@ -161,7 +161,7 @@ export default function CoursePreviewPage() {
         <ErrorState
           title="Could not load lessons"
           error={lessons.error}
-          onRetry={() => void lessons.fetchNextPage()}
+          onRetry={() => void lessons.refetch()}
         />
       )}
       {modules.isPending ? (
